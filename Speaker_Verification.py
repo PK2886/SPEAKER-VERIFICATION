@@ -2,30 +2,69 @@
 import sounddevice as sd
 import numpy as np
 import scipy.io.wavfile as wav
+import librosa as lr 
+import os
+from sklearn.svm import SVC
+from sklearn.preprocessing import StandardScaler
 
 sr = 8000
 seconds = 4
 frames = seconds*sr
-def record_audio():
+
+#Recording audio
+
+def record_audio(filename):
     print("Speak now...")
     audio = sd.rec(frames,sr,channels=1)
     sd.wait()
-    wav.write("audio.wav", sr, audio)
+    wav.write(filename, sr, audio)
     print("Recording done\n")
 
 #feature extraction
-import librosa as lr 
-import numpy as np
-def extraction(audio):
-    y, sr = lr.load(audio,sr = 8000)
+
+def extraction(file):
+    y, sr = lr.load(file,sr = 8000)
     mfcc = lr.feature.mfcc(y=y ,sr=sr,n_mfcc = 13)
-    return mfcc
-    
+    mfcc_mean = np.mean(mfcc, axis=1)
+    mfcc_std = np.std(mfcc, axis=1)
+    return np.hstack((mfcc_mean, mfcc_std))
+
+#Dataset
+
+def dataset():
+    X= []
+    y = []
+    #cp --> correct person
+    for audio in os.listdir("D:/PK/cp"):
+        feature = extraction("D:/PK/cp/" + audio)
+        X.append(feature)
+        y.append(1)
+    #imposter
+    for audio in os.listdir("D:/PK/imposter"):
+        feature = extraction("D:/PK/imposter/" + audio)
+        X.append(feature)
+        y.append(0)
+    return np.array(X), np.array(y)
+
 #Classification
-from sklearn.svm import SVC
-from sklearn.preprocessing import StandardScaler
+
 X, y = dataset()
 scaler = StandardScaler()
 X = scaler.fit_transform(X)
 model = SVC(kernel='rbf', probability=True)
 model.fit(X, y)
+
+#Testing
+while 1 :
+    record_audio("test.wav")
+    test_feature = extraction("test.wav")
+    test_feature = scaler.transform([test_feature])
+    prediction = model.predict(test_feature)
+    score = model.predict_proba(test_feature)
+    if prediction == 1 and score >= 0.7:
+        print("Verified\n")
+    else:
+        print("Imposter\n")
+    choise = input("Do you want to continue? (y/n): ")
+    if choise.lower() != 'y':
+        break

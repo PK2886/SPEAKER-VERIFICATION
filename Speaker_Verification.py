@@ -32,6 +32,7 @@ def extraction(file):
 #Dataset
 
 def dataset():
+    print("datset loading...")
     X= []
     y = []
     #cp --> correct person
@@ -47,7 +48,7 @@ def dataset():
     return np.array(X), np.array(y)
 
 #Classification
-
+print("training model...")
 X, y = dataset()
 scaler = StandardScaler()
 X = scaler.fit_transform(X)
@@ -56,12 +57,14 @@ model.fit(X, y)
 
 #Testing
 while 1 :
+    print("testing starts here...")
     record_audio("test.wav")
     test_feature = extraction("test.wav")
     test_feature = scaler.transform([test_feature])
     prediction = model.predict(test_feature)
     score = model.predict_proba(test_feature)
-    if prediction == 1 and score >= 0.7:
+    print(f"Prediction: {prediction[0]}, Score: {score[0][1]:.2f}")
+    if prediction[0] == 1 and score[0][1] >= 0.7:
         print("Verified\n")
     else:
         print("Imposter\n")

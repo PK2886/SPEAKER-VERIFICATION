@@ -1,4 +1,3 @@
-#Acquiring speech
 import sounddevice as sd
 import numpy as np
 import scipy.io.wavfile as wav
@@ -35,14 +34,14 @@ def dataset():
     print("datset loading...")
     X= []
     y = []
-    #cp --> correct person
-    for audio in os.listdir("D:/PK/cp"):
-        feature = extraction("D:/PK/cp/" + audio)
+    #Dataset for correct person
+    for audio in os.listdir("Dataset/Correct_Person"):
+        feature = extraction("Dataset/Correct_Person/" + audio)
         X.append(feature)
         y.append(1)
-    #imposter
-    for audio in os.listdir("D:/PK/imposter"):
-        feature = extraction("D:/PK/imposter/" + audio)
+    #Dataset for imposter
+    for audio in os.listdir("Dataset/imposter"):
+        feature = extraction("Dataset/imposter/" + audio)
         X.append(feature)
         y.append(0)
     return np.array(X), np.array(y)
